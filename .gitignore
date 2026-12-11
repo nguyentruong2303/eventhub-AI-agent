@@ -1,0 +1,18 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+/.playwright-mcp/
+node_modules/
+**/node_modules/
+.DS_Store
+.env
+.env.*
+test-results/
+playwright-report/
+.next/
+.claude/settings.local.json
