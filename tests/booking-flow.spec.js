@@ -86,11 +86,11 @@ test.describe('Booking Flow — Critical Happy Paths', () => {
 
     // -- Step 4: Verify event details section --
     await expect(bookingDetailPage.eventDetailsHeading).toBeVisible();
-    await expect(bookingDetailPage.textLocator(eventTitle)).toBeVisible();
+    await expect(bookingDetailPage.eventDetail(eventTitle)).toBeVisible();
 
     // -- Step 5: Verify customer details section --
     await expect(bookingDetailPage.customerDetailsHeading).toBeVisible();
-    await expect(bookingDetailPage.textLocator(bookingCustomers.valid.name)).toBeVisible();
+    await expect(bookingDetailPage.customerDetail(bookingCustomers.valid.name)).toBeVisible();
 
     // -- Step 6: Verify payment summary section --
     await expect(bookingDetailPage.paymentSummaryHeading).toBeVisible();
@@ -108,8 +108,8 @@ test.describe('Booking Flow — Critical Happy Paths', () => {
     // showing "Booking not found," even after waiting 10+ seconds. Reproduced identically
     // in both headless and headed mode. Local source (bookings/[id]/page.tsx:101-112) is
     // correct, so this is a live-deployment issue, not a test bug. Keep this failing (not
-    // silenced) so it surfaces the moment the real fix ships.
-    test.fail(true, 'Cancel-booking success toast + redirect do not fire on the live site despite the DELETE succeeding — see comment above');
+    // silenced) so it surfaces the moment the real fix ships. test.fail() is declared just
+    // before the cancel (Step 3) so a broken login/booking/navigation setup still fails loudly.
 
     // -- Step 1: Create one booking --
     await eventsPage.open();
@@ -121,6 +121,7 @@ test.describe('Booking Flow — Critical Happy Paths', () => {
     const bookingDetailPage = await bookingsPage.viewDetails(bookingRef);
 
     // -- Step 3: Cancel it and confirm the dialog --
+    test.fail(true, 'Cancel-booking success toast + redirect do not fire on the live site despite the DELETE succeeding — see comment above');
     const bookingsPageAfter = await bookingDetailPage.cancelBooking();
 
     // -- Step 4: Assert success toast, redirect to /bookings, and the booking is gone --

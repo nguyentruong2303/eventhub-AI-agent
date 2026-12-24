@@ -726,6 +726,18 @@ Sources: `.claude/skills/eventhub-domain/*.md`, `backend/src/services/bookingSer
 
 ---
 
+### TC-412: A rejected booking at the 9-booking cap does not FIFO-prune an existing booking
+**Category**: Edge Case
+**Priority**: P1
+**Preconditions**: User has exactly 9 bookings, all on a 12-seat user-created event (3 seats personally available)
+**Steps**:
+1. `POST /api/bookings` for that event with `quantity: 5`
+**Expected Results**: 400 `InsufficientSeatsError`; all 9 existing bookings are still present (a rejected request has no side effects)
+**Business Rule**: `bookingService.createBooking` — FIFO prune (`:70-78`) must only run for a booking that will actually be created. **Currently fails**: the prune runs before the event lookup / seat check (`:80-91`), so the oldest booking is deleted even though the request is rejected (observed: 9 → 8 bookings, error reports "Only 4 seat(s) available")
+**Suggested Layer**: API
+
+---
+
 ## UI State
 
 ### TC-500: Bookings list loading skeleton

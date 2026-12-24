@@ -4,19 +4,31 @@ import { BookingsPage } from './BookingsPage.js';
 export class BookingDetailPage extends BasePage {
   constructor(page) {
     super(page);
-    this.breadcrumbRef = page.locator('span.font-mono.font-bold').first();
-    this.eventDetailsHeading = page.getByText('Event Details');
-    this.customerDetailsHeading = page.getByText('Customer Details');
-    this.paymentSummaryHeading = page.getByText('Payment Summary');
+    // data-testid="booking-detail-ref" is added in source (bookings/[id]/page.tsx); the CSS
+    // fallback keeps tests green until that change is deployed — drop it afterwards.
+    this.breadcrumbRef = page.getByTestId('booking-detail-ref').or(page.locator('span.font-mono.font-bold').first());
+    this.eventDetailsHeading = page.getByRole('heading', { name: 'Event Details' });
+    this.customerDetailsHeading = page.getByRole('heading', { name: 'Customer Details' });
+    this.paymentSummaryHeading = page.getByRole('heading', { name: 'Payment Summary' });
+    // DetailSection renders <div><h2>{title}</h2><div>…fields…</div></div>, so a section is
+    // its heading's parent. Scoping keeps a title that also appears in the breadcrumb/header
+    // from satisfying the check.
+    this.eventDetailsSection = this.eventDetailsHeading.locator('..');
+    this.customerDetailsSection = this.customerDetailsHeading.locator('..');
     this.totalPaidLabel = page.getByText('Total Paid');
     this.checkRefundButton = page.getByTestId('check-refund-btn');
     this.cancelBookingButton = page.getByRole('button', { name: 'Cancel Booking' });
     this.confirmCancelButton = page.getByTestId('confirm-dialog-yes');
   }
 
-  /** Locator for a specific piece of text within the page (e.g. the booked event's title). */
-  textLocator(text) {
-    return this.page.getByText(text).first();
+  /** A field value inside the "Event Details" section (e.g. the booked event's title). */
+  eventDetail(text) {
+    return this.eventDetailsSection.getByText(text, { exact: true });
+  }
+
+  /** A field value inside the "Customer Details" section (e.g. the customer's name). */
+  customerDetail(text) {
+    return this.customerDetailsSection.getByText(text, { exact: true });
   }
 
   /**

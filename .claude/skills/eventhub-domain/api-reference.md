@@ -34,6 +34,6 @@
 | Missing auth token        | 401       | Unauthorized                         |
 | Cross-user booking access | 403       | Forbidden / Access Denied            |
 | Edit static event         | 403       | Cannot modify static events          |
-| Insufficient seats        | 400       | Insufficient seats available         |
+| Insufficient seats        | 400       | Only N seat(s) available, but Q requested |
 | Invalid event date (past) | 400       | Event date must be in the future     |
 | Missing required fields   | 400       | Validation error details             |

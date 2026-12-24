@@ -90,7 +90,7 @@ export default function EventCard({ event }) {
       {/* Body */}
       <div className="p-4 flex flex-col flex-1">
         <Link href={`/events/${event.id}`}>
-          <h3 className="font-semibold text-gray-900 text-[15px] line-clamp-2 hover:text-indigo-600 transition-colors mb-2 leading-snug">
+          <h3 data-testid="event-title" className="font-semibold text-gray-900 text-[15px] line-clamp-2 hover:text-indigo-600 transition-colors mb-2 leading-snug">
             {event.title}
           </h3>
         </Link>

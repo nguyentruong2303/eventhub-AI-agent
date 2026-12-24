@@ -8,7 +8,9 @@ export class EventDetailPage extends BasePage {
     this.emailInput = page.getByTestId('customer-email');
     this.phoneInput = page.getByPlaceholder('+91 98765 43210');
     this.confirmButton = page.locator('#confirm-booking');
-    this.bookingRef = page.locator('.booking-ref').first();
+    // data-testid="booking-ref" exists in source (events/[id]/page.tsx:40) but not yet on the
+    // live deployment; the class fallback keeps tests green until it ships — drop it afterwards.
+    this.bookingRef = page.getByTestId('booking-ref').or(page.locator('.booking-ref'));
     this.viewMyBookingsLink = page.getByRole('link', { name: 'View My Bookings' });
   }
 

@@ -17,11 +17,8 @@ export class BookingsPage extends BasePage {
     return this.bookingCards.filter({ hasText: bookingRef });
   }
 
-  /** Clears all bookings via the "Clear all bookings" dialog. Safe to call when already empty. */
+  /** Clears all bookings via the "Clear all bookings" confirm dialog. Safe to call when already empty. */
   async clearAllBookings() {
-    const alreadyEmpty = await this.noBookingsText.isVisible().catch(() => false);
-    if (alreadyEmpty) return;
-
     this.page.once('dialog', (dialog) => dialog.accept());
     await this.clearAllButton.click();
     await this.noBookingsText.waitFor({ state: 'visible' });
