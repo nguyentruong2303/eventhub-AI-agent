@@ -54,7 +54,7 @@ _Criteria: booking business rule, API contract, or requires real DB state. Sourc
 |---|---|---|---|
 | TC-102 / TC-400 | 9th booking: no prune; 10th: oldest (different event) pruned | `bookingService.createBooking` | `findOldestUserBookingExcludingEvent` — `bookingService.js:70-78` |
 | TC-103 | FIFO same-event fallback permanently burns a seat | `bookingService.createBooking` | `sameEventFallback` + `eventRepository.decrementSeats` — `bookingService.js:94-97` |
-| TC-104 | Static event seat count is one shared DB value across users | `eventService.getEventById`/`withPersonalSeats` | `eventService.js:5-17` |
+| TC-104 | Static event's stored seat count is fixed and shared; each user sees it minus only their own bookings (A: −N, B: unchanged) | `eventService.getEventById`/`withPersonalSeats` | `eventService.js:5-17` |
 | TC-105 | Dynamic event availability computed per-user (`totalSeats − Σ user's bookings`) | `eventService.withPersonalSeats` | `eventService.js:5-17` |
 | TC-106 | Same user can book the same dynamic event repeatedly | `bookingService.createBooking` | `bookingRepository.getBookedQuantitiesForEvents` |
 | TC-107 | Cancelling a dynamic-event booking leaves the event's DB field untouched | `bookingService.cancelBooking` | `bookingService.js:131-135` |

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { users } from '../data/testData.js';
-import { authHeaders, createEvent, deleteEvent, createBooking, listBookings, getEvent, clearAllBookings } from './helpers.js';
+import { authHeaders, createEvent, createBooking, listBookings, getEvent, clearAllBookings, cleanUpSandbox } from './helpers.js';
 
 // ── API-layer coverage for the 9-booking FIFO cap ───────────────────────────────
 // TC-102: FIFO prunes the oldest booking for a DIFFERENT event than the new one
@@ -19,11 +19,6 @@ import { authHeaders, createEvent, deleteEvent, createBooking, listBookings, get
 // 12 seats covers the most any test books on one event (10, all quantity 1).
 const EVENT_SEATS = 12;
 
-// All three tests clear-and-rebuild the shared account's entire booking list, so
-// they must not run concurrently with each other — enforce that at the file level
-// rather than relying on playwright.config.ts's global fullyParallel: false.
-test.describe.configure({ mode: 'serial' });
-
 test.describe('Booking FIFO Rules (API) — TC-102, TC-103, TC-400', () => {
   let headers;
   let eventA;
@@ -38,15 +33,8 @@ test.describe('Booking FIFO Rules (API) — TC-102, TC-103, TC-400', () => {
   });
 
   test.afterEach(async ({ request }) => {
-    // try/finally: a failed booking clear must not leak events toward the 6-event FIFO cap
-    try {
-      await clearAllBookings(request, headers);
-    } finally {
-      for (const event of [eventA, eventB].filter(Boolean)) {
-        expect((await deleteEvent(request, headers, event.id)).ok(), `could not delete event ${event.id}`).toBeTruthy();
-      }
-      eventA = eventB = undefined;
-    }
+    await cleanUpSandbox(request, headers, [eventA, eventB]);
+    eventA = eventB = undefined;
   });
 
   // TC-400 ───────────────────────────────────────────────────────────────────

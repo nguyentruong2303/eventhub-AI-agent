@@ -208,14 +208,14 @@ Sources: `.claude/skills/eventhub-domain/*.md`, `backend/src/services/bookingSer
 
 ---
 
-### TC-104: Static event seat availability is a single global DB value
+### TC-104: Static event seat availability is a fixed shared DB value, displayed per-user
 **Category**: Business Rule
 **Priority**: P1
-**Preconditions**: A static event with a known `availableSeats`
+**Preconditions**: A static event with a known `availableSeats`, as seen by both User A and User B
 **Steps**:
 1. Book N tickets as User A
-2. Fetch the event as User B
-**Expected Results**: User B sees `availableSeats` reduced by N too (shared global counter, not per-user) — this differs from dynamic events (see TC-105)
+2. Fetch the event as User A and as User B
+**Expected Results**: The static event's stored seat count stays fixed and shared; each user sees it minus only their own bookings. User A sees `availableSeats` reduced by N; User B sees it unchanged. Same per-user computation as dynamic events (see TC-105) — booking never writes the DB field (except the FIFO same-event fallback, TC-103). Verified on the live API: A 224 → 222, B 224 → 224
 **Business Rule**: Business rule #6
 **Suggested Layer**: API
 

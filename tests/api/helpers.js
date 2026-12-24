@@ -1,10 +1,9 @@
 import { expect } from '@playwright/test';
 import { bookingCustomers, eventTemplates } from '../data/testData.js';
+import { API_BASE_URL } from '../config.js';
 
 // Shared request helpers for the API-layer specs — the API counterpart of tests/pages/.
 // Like page objects, these return data; the only expects are precondition guards.
-
-export const API_BASE_URL = 'https://api.eventhub.rahulshettyacademy.com/api';
 
 /** Logs in and returns `{ Authorization: 'Bearer …' }` headers. */
 export async function authHeaders(request, { email, password }) {
@@ -17,14 +16,14 @@ export async function authHeaders(request, { email, password }) {
 /**
  * Returns the `count` events with the most available seats, each having at least `minSeats`.
  * Static-event seats are a shared, slowly-depleting DB field on the live site, so pick the
- * roomiest events rather than the first ones listed.
+ * roomiest events rather than the first ones listed. Pass `{ staticOnly: true }` for seeded events only.
  */
-export async function bookableEvents(request, headers, count = 1, minSeats = 1) {
+export async function bookableEvents(request, headers, count = 1, minSeats = 1, { staticOnly = false } = {}) {
   const res = await request.get(`${API_BASE_URL}/events?limit=20`, { headers });
   expect(res.ok()).toBeTruthy();
   const { data: events } = await res.json();
   const candidates = events
-    .filter((e) => e.availableSeats >= minSeats)
+    .filter((e) => e.availableSeats >= minSeats && (!staticOnly || e.isStatic))
     .sort((a, b) => b.availableSeats - a.availableSeats);
   expect(candidates.length, `expected at least ${count} event(s) with ${minSeats}+ available seats`).toBeGreaterThanOrEqual(count);
   return candidates.slice(0, count);
@@ -89,4 +88,19 @@ export async function requestBooking(request, headers, eventId, quantity) {
       quantity,
     },
   });
+}
+
+/**
+ * Leak-proof sandbox cleanup: clears the user's bookings, then deletes the given events even if
+ * the clear fails, so leftovers never accumulate toward the 6-event FIFO cap.
+ */
+export async function cleanUpSandbox(request, headers, events = []) {
+  try {
+    await clearAllBookings(request, headers);
+  } finally {
+    for (const event of events.filter(Boolean)) {
+      const res = await deleteEvent(request, headers, event.id);
+      expect(res.ok(), `could not delete event ${event.id}: ${res.status()}`).toBeTruthy();
+    }
+  }
 }

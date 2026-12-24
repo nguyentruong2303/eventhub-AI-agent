@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { users } from '../data/testData.js';
-import { API_BASE_URL, authHeaders, bookableEvents, createBooking, cancelBooking } from './helpers.js';
+import { API_BASE_URL } from '../config.js';
+import { authHeaders, createEvent, createBooking, cancelBooking, cleanUpSandbox } from './helpers.js';
 
 // ── API-layer coverage for booking ownership + auth boundaries ──────────────────
 // TC-200: cross-user GET    /api/bookings/:id     → 403 (bookingService.getBookingById)
@@ -9,24 +10,27 @@ import { API_BASE_URL, authHeaders, bookableEvents, createBooking, cancelBooking
 // TC-203: unauthenticated GET /api/bookings       → 401 { success:false, error:"Unauthorized" }
 //
 // User A (owner) = users.primary, User B (attacker) = users.secondary.
-// One booking is created for User A per test and removed in afterEach.
+// Each test creates its own event + one booking for User A (no shared static seats used);
+// both are removed in afterEach.
 
 test.describe('Booking ownership (API) — TC-200, TC-201, TC-202', () => {
   let ownerHeaders;
   let attackerHeaders;
+  let event;
   let booking;
 
   test.beforeEach(async ({ request }) => {
     // -- Precondition: User A owns a booking; we act as User B --
     ownerHeaders = await authHeaders(request, users.primary);
     attackerHeaders = await authHeaders(request, users.secondary);
-    const [event] = await bookableEvents(request, ownerHeaders);
+    event = await createEvent(request, ownerHeaders, { title: `Ownership ${Date.now()}`, totalSeats: 5 });
     booking = await createBooking(request, ownerHeaders, event.id);
   });
 
   test.afterEach(async ({ request }) => {
-    // -- Clean up as the owner so the shared account doesn't accumulate bookings --
-    if (booking) await cancelBooking(request, ownerHeaders, booking.id);
+    // -- Clean up as the owner: bookings first, then the event (leak-proof) --
+    await cleanUpSandbox(request, ownerHeaders, [event]);
+    event = booking = undefined;
   });
 
   test('TC-200: another user cannot read a booking by id', async ({ request }) => {

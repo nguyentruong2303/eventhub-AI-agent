@@ -17,8 +17,19 @@ export class BookingDetailPage extends BasePage {
     this.customerDetailsSection = this.customerDetailsHeading.locator('..');
     this.totalPaidLabel = page.getByText('Total Paid');
     this.checkRefundButton = page.getByTestId('check-refund-btn');
+    this.refundSpinner = page.getByTestId('refund-spinner');
+    this.refundResult = page.getByTestId('refund-result');
     this.cancelBookingButton = page.getByRole('button', { name: 'Cancel Booking' });
     this.confirmCancelButton = page.getByTestId('confirm-dialog-yes');
+  }
+
+  async open(bookingId) {
+    await this.goto(`/bookings/${bookingId}`);
+  }
+
+  /** Starts the client-side refund check (RefundEligibility: idle → checking; result after 4s). */
+  async checkRefundEligibility() {
+    await this.checkRefundButton.click();
   }
 
   /** A field value inside the "Event Details" section (e.g. the booked event's title). */

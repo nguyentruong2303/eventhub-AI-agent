@@ -50,7 +50,7 @@
 - **Multi-ticket bookings (quantity > 1) -> NOT eligible for refund** with message "Group bookings (N tickets) are non-refundable"
 - Displays a **4-second spinner** animation before revealing the result
 - This is frontend-only logic (no backend API for refund)
-- Accessible via "Check Refund Eligibility" button on booking detail page
+- Accessible via the "Check eligibility for refund?" text button (styled as a link) on the booking detail page
 
 ## 9. Price Calculation
 - `totalPrice = event.price x quantity`

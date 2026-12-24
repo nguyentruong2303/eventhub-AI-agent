@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { users } from '../data/testData.js';
 import {
-  authHeaders, createEvent, deleteEvent, createBooking, requestBooking,
+  authHeaders, createEvent, createBooking, requestBooking, cleanUpSandbox,
   getEvent, listBookings, clearAllBookings,
 } from './helpers.js';
 
@@ -14,8 +14,6 @@ import {
 // doesn't depend on the live site's shared, depleting static-event seats. These tests
 // clear the shared account's bookings, so they rely on `workers: 1` (playwright.config.ts).
 
-test.describe.configure({ mode: 'serial' });
-
 test.describe('Insufficient seats (API) — TC-307, TC-412', () => {
   let headers;
   let event;
@@ -26,13 +24,8 @@ test.describe('Insufficient seats (API) — TC-307, TC-412', () => {
   });
 
   test.afterEach(async ({ request }) => {
-    // try/finally: a failed booking clear must not leak the event toward the 6-event FIFO cap
-    try {
-      await clearAllBookings(request, headers);
-    } finally {
-      if (event) expect((await deleteEvent(request, headers, event.id)).ok(), `could not delete event ${event.id}`).toBeTruthy();
-      event = undefined;
-    }
+    await cleanUpSandbox(request, headers, [event]);
+    event = undefined;
   });
 
   test('TC-307: requesting more tickets than personally available returns 400 and books nothing', async ({ request }) => {
